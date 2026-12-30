@@ -50,4 +50,32 @@ public class PricingCalculatorTest {
         BigDecimal actualPrice = calculator.calculate(List.of(1, 1, 1, 1, 1));
         assertEquals(new BigDecimal("187.50"), actualPrice);
     }
+
+    @Test
+    void shouldNotApplyDiscountWhenBuyingTwoCopiesOfTheSameBook() {
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+        BigDecimal actualPrice = calculator.calculate(List.of(2));
+        assertEquals(new BigDecimal("100.00"), actualPrice);
+    }
+
+    @Test
+    void shouldApplyFivePercentDiscountWhenBuyingTwoDifferentBooksWithRepeatedCopies() {
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+        BigDecimal actualPrice = calculator.calculate(List.of(2, 1));
+        assertEquals(new BigDecimal("142.50"), actualPrice);
+    }
+
+    @Test
+    void shouldApplyFivePercentDiscountWhenBuyingTwoDifferentBooksWithThreeCopies() {
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+        BigDecimal actualPrice = calculator.calculate(List.of(2, 2));
+        assertEquals(new BigDecimal("190.00"), actualPrice);
+    }
+
+    @Test
+    void shouldCalculatePriceUsingDifferentDiscountSetsForRepeatedBooks() {
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+        BigDecimal actualPrice = calculator.calculate(List.of(2, 2, 1));
+        assertEquals(new BigDecimal("230.00"), actualPrice);
+    }
 }
