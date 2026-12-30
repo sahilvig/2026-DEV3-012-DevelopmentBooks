@@ -78,4 +78,15 @@ public class PricingCalculatorTest {
         BigDecimal actualPrice = calculator.calculate(List.of(2, 2, 1));
         assertEquals(new BigDecimal("230.00"), actualPrice);
     }
+
+    @Test
+    void shouldChooseTwoSetsOfFourInsteadOfSetsOfFiveAndThree() {
+        // Grouping into 5 + 3 costs €322.50.
+        // Grouping into 4 + 4 costs €320.00.
+        // The calculator must choose the cheapest grouping.
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+        BigDecimal actualPrice = calculator.calculate(List.of(2, 2, 2, 1, 1));
+        assertEquals(new BigDecimal("320.00"), actualPrice);
+    }
+
 }
