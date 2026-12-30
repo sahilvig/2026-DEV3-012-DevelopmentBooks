@@ -18,6 +18,12 @@ public class PricingCalculator {
                 .mapToInt(Integer::intValue)
                 .sum();
 
+        if (quantities.size() == 2 && totalBooks == 2) {
+            return unitPrice.multiply(BigDecimal.valueOf(2))
+                    .multiply(new BigDecimal("0.95"))
+                    .setScale(MONEY_SCALE);
+        }
+
         return calculateFullPrice(totalBooks);
     }
 
