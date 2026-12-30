@@ -89,4 +89,22 @@ public class PricingCalculatorTest {
         assertEquals(new BigDecimal("320.00"), actualPrice);
     }
 
+    @Test
+    void shouldReturnSamePriceRegardlessOfBookQuantityOrder() {
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+
+        BigDecimal firstPrice = calculator.calculate(List.of(2, 1, 1));
+        BigDecimal secondPrice = calculator.calculate(List.of(1, 2, 1));
+
+        assertEquals(firstPrice, secondPrice);
+        assertEquals(new BigDecimal("185.00"), firstPrice);
+    }
+
+    @Test
+    void shouldIgnoreBooksWithZeroQuantity() {
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+        BigDecimal actualPrice = calculator.calculate(List.of(1, 0, 1));
+        assertEquals(new BigDecimal("95.00"), actualPrice);
+    }
+
 }
