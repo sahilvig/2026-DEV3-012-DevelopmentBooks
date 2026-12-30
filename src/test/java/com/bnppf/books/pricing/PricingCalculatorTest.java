@@ -11,7 +11,7 @@ public class PricingCalculatorTest {
 
     @Test
     void shouldReturnZeroForEmptyBasket() {
-        PricingCalculator calculator = new PricingCalculator();
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
         BigDecimal actualPrice = calculator.calculate(List.of());
         assertEquals(new BigDecimal("0.00"), actualPrice);
     }
