@@ -15,4 +15,11 @@ public class PricingCalculatorTest {
         BigDecimal actualPrice = calculator.calculate(List.of());
         assertEquals(new BigDecimal("0.00"), actualPrice);
     }
+
+    @Test
+    void shouldReturnFullPriceForOneBook() {
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+        BigDecimal actualPrice = calculator.calculate(List.of(1));
+        assertEquals(new BigDecimal("50.00"), actualPrice);
+    }
 }
