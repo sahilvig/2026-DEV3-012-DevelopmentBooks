@@ -29,4 +29,25 @@ public class PricingCalculatorTest {
         BigDecimal actualPrice = calculator.calculate(List.of(1, 1));
         assertEquals(new BigDecimal("95.00"), actualPrice);
     }
+
+    @Test
+    void shouldApplyTenPercentDiscountForThreeDifferentBooks() {
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+        BigDecimal actualPrice = calculator.calculate(List.of(1, 1, 1));
+        assertEquals(new BigDecimal("135.00"), actualPrice);
+    }
+
+    @Test
+    void shouldApplyTwentyPercentDiscountForFourDifferentBooks() {
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+        BigDecimal actualPrice = calculator.calculate(List.of(1, 1, 1, 1));
+        assertEquals(new BigDecimal("160.00"), actualPrice);
+    }
+
+    @Test
+    void shouldApplyTwentyFivePercentDiscountForFiveDifferentBooks() {
+        PricingCalculator calculator = new PricingCalculator(new BigDecimal("50.00"));
+        BigDecimal actualPrice = calculator.calculate(List.of(1, 1, 1, 1, 1));
+        assertEquals(new BigDecimal("187.50"), actualPrice);
+    }
 }
