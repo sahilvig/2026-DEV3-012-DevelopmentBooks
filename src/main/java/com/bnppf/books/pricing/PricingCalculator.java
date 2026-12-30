@@ -18,13 +18,22 @@ public class PricingCalculator {
                 .mapToInt(Integer::intValue)
                 .sum();
 
-        if (quantities.size() == 2 && totalBooks == 2) {
-            return unitPrice.multiply(BigDecimal.valueOf(2))
-                    .multiply(new BigDecimal("0.95"))
-                    .setScale(MONEY_SCALE);
+        if (totalBooks == 0) {
+            return BigDecimal.ZERO.setScale(MONEY_SCALE);
         }
 
-        return calculateFullPrice(totalBooks);
+        BigDecimal discount = switch (quantities.size()) {
+            case 1 -> BigDecimal.ZERO;
+            case 2 -> new BigDecimal("0.05");
+            case 3 -> new BigDecimal("0.10");
+            case 4 -> new BigDecimal("0.20");
+            case 5 -> new BigDecimal("0.25");
+            default -> BigDecimal.ZERO;
+        };
+
+        return unitPrice.multiply(BigDecimal.valueOf(totalBooks))
+                .multiply(BigDecimal.ONE.subtract(discount))
+                .setScale(MONEY_SCALE);
     }
 
     private BigDecimal calculateFullPrice(int totalBooks) {
