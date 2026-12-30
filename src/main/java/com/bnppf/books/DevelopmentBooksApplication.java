@@ -1,4 +1,4 @@
-package com.bnppf.developmentbooks;
+package com.bnppf.books;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class DevelopmentBooksApplication {
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(DevelopmentBooksApplication.class, args);
     }
 

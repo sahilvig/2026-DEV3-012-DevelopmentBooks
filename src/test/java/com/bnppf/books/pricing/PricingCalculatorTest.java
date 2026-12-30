@@ -1,0 +1,18 @@
+package com.bnppf.books.pricing;
+
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class PricingCalculatorTest {
+
+    @Test
+    void shouldReturnZeroForEmptyBasket() {
+        PricingCalculator calculator = new PricingCalculator();
+        BigDecimal actualPrice = calculator.calculate(List.of());
+        assertEquals(new BigDecimal("0.00"), actualPrice);
+    }
+}
