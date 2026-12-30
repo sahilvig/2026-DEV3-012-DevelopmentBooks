@@ -12,6 +12,11 @@ public class PricingCalculator {
     }
 
     public BigDecimal calculate(List<Integer> quantities) {
-        return BigDecimal.ZERO.setScale(2);
+        int totalBooks = quantities.stream()
+                .mapToInt(Integer::intValue)
+                .sum();
+
+        return unitPrice.multiply(BigDecimal.valueOf(totalBooks))
+                .setScale(2);
     }
 }
