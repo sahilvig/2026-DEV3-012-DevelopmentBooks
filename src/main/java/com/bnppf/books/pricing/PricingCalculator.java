@@ -1,7 +1,12 @@
+
 package com.bnppf.books.pricing;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class PricingCalculator {
 
@@ -20,6 +25,10 @@ public class PricingCalculator {
         return calculateCheapestPrice(quantities, priceCache);
     }
 
+    /**
+     * Finds the minimum total price by exploring different book set combinations.
+     * Caches calculated prices to avoid repeating work for the same remaining quantities.
+     */
     private BigDecimal calculateCheapestPrice(
             List<Integer> quantities,
             Map<List<Integer>, BigDecimal> priceCache) {
@@ -55,11 +64,7 @@ public class PricingCalculator {
                         remainingQuantitiesAfterSet.get(i) - 1);
             }
 
-            BigDecimal currentSetPrice = unitPrice
-                    .multiply(BigDecimal.valueOf(numberOfDifferentBooks))
-                    .multiply(BigDecimal.ONE.subtract(
-                            discountPolicy.discountFor(numberOfDifferentBooks)))
-                    .setScale(MONEY_SCALE);
+            BigDecimal currentSetPrice = calculateSetPrice(numberOfDifferentBooks);
 
             BigDecimal currentTotalPrice = currentSetPrice.add(
                     calculateCheapestPrice(remainingQuantitiesAfterSet, priceCache));
@@ -73,5 +78,14 @@ public class PricingCalculator {
         priceCache.put(remainingQuantities, lowestTotalPrice);
 
         return lowestTotalPrice;
+    }
+
+    private BigDecimal calculateSetPrice(int numberOfDifferentBooks) {
+        BigDecimal discount = discountPolicy.discountFor(numberOfDifferentBooks);
+
+        return unitPrice
+                .multiply(BigDecimal.valueOf(numberOfDifferentBooks))
+                .multiply(BigDecimal.ONE.subtract(discount))
+                .setScale(MONEY_SCALE);
     }
 }
