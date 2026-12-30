@@ -15,9 +15,9 @@ public class PricingCalculator {
     private final BigDecimal unitPrice;
     private final DiscountPolicy discountPolicy;
 
-    public PricingCalculator(BigDecimal unitPrice) {
+    public PricingCalculator(BigDecimal unitPrice, DiscountPolicy discountPolicy) {
         this.unitPrice = unitPrice;
-        this.discountPolicy = new DiscountPolicy();
+        this.discountPolicy = discountPolicy;
     }
 
     public BigDecimal calculate(List<Integer> quantities) {
@@ -49,7 +49,9 @@ public class PricingCalculator {
         }
 
         BigDecimal lowestTotalPrice = null;
-        int maximumSetSize = Math.min(remainingQuantities.size(), 5);
+        int maximumSetSize = Math.min(
+                remainingQuantities.size(),
+                discountPolicy.maximumSetSize());
 
         for (int numberOfDifferentBooks = 1;
              numberOfDifferentBooks <= maximumSetSize;

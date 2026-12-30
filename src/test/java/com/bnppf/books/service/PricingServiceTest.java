@@ -1,5 +1,7 @@
-package com.bnppf.books.pricing;
+package com.bnppf.books.service;
 
+import com.bnppf.books.pricing.DiscountPolicy;
+import com.bnppf.books.pricing.PricingCalculator;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -11,8 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PricingServiceTest {
 
-    private final PricingCalculator calculator =
-            new PricingCalculator(new BigDecimal("50.00"));
+    private final PricingCalculator calculator = createCalculator();
 
     private final PricingService pricingService =
             new PricingService(
@@ -47,5 +48,16 @@ class PricingServiceTest {
                 Map.of("Clean Code", 1, "Clean Architecture", 0));
 
         assertEquals(new BigDecimal("50.00"), actualPrice);
+    }
+
+    private PricingCalculator createCalculator() {
+        return new PricingCalculator(
+                new BigDecimal("50.00"),
+                new DiscountPolicy(Map.of(
+                        2, new BigDecimal("0.05"),
+                        3, new BigDecimal("0.10"),
+                        4, new BigDecimal("0.20"),
+                        5, new BigDecimal("0.25")
+                )));
     }
 }
