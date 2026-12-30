@@ -1,9 +1,7 @@
 package com.bnppf.books.pricing;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
 public class PricingCalculator {
 
@@ -18,42 +16,62 @@ public class PricingCalculator {
     }
 
     public BigDecimal calculate(List<Integer> quantities) {
-        return calculateCheapestPrice(quantities);
+        Map<List<Integer>, BigDecimal> priceCache = new HashMap<>();
+        return calculateCheapestPrice(quantities, priceCache);
     }
 
-    private BigDecimal calculateCheapestPrice(List<Integer> quantities) {
-        List<Integer> remaining = quantities.stream()
+    private BigDecimal calculateCheapestPrice(
+            List<Integer> quantities,
+            Map<List<Integer>, BigDecimal> priceCache) {
+
+        List<Integer> remainingQuantities = quantities.stream()
                 .filter(quantity -> quantity > 0)
                 .sorted(Comparator.reverseOrder())
                 .toList();
 
-        if (remaining.isEmpty()) {
+        if (remainingQuantities.isEmpty()) {
             return BigDecimal.ZERO.setScale(MONEY_SCALE);
         }
 
-        BigDecimal cheapestPrice = null;
+        BigDecimal cachedTotalPrice = priceCache.get(remainingQuantities);
 
-        int maxSetSize = Math.min(remaining.size(), 5);
+        if (cachedTotalPrice != null) {
+            return cachedTotalPrice;
+        }
 
-        for (int setSize = 1; setSize <= maxSetSize; setSize++) {
-            List<Integer> nextQuantities = new ArrayList<>(remaining);
+        BigDecimal lowestTotalPrice = null;
+        int maximumSetSize = Math.min(remainingQuantities.size(), 5);
 
-            for (int i = 0; i < setSize; i++) {
-                nextQuantities.set(i, nextQuantities.get(i) - 1);
+        for (int numberOfDifferentBooks = 1;
+             numberOfDifferentBooks <= maximumSetSize;
+             numberOfDifferentBooks++) {
+
+            List<Integer> remainingQuantitiesAfterSet =
+                    new ArrayList<>(remainingQuantities);
+
+            for (int i = 0; i < numberOfDifferentBooks; i++) {
+                remainingQuantitiesAfterSet.set(
+                        i,
+                        remainingQuantitiesAfterSet.get(i) - 1);
             }
 
-            BigDecimal setPrice = unitPrice
-                    .multiply(BigDecimal.valueOf(setSize))
-                    .multiply(BigDecimal.ONE.subtract(discountPolicy.discountFor(setSize)))
+            BigDecimal currentSetPrice = unitPrice
+                    .multiply(BigDecimal.valueOf(numberOfDifferentBooks))
+                    .multiply(BigDecimal.ONE.subtract(
+                            discountPolicy.discountFor(numberOfDifferentBooks)))
                     .setScale(MONEY_SCALE);
 
-            BigDecimal totalPrice = setPrice.add(calculateCheapestPrice(nextQuantities));
+            BigDecimal currentTotalPrice = currentSetPrice.add(
+                    calculateCheapestPrice(remainingQuantitiesAfterSet, priceCache));
 
-            if (cheapestPrice == null || totalPrice.compareTo(cheapestPrice) < 0) {
-                cheapestPrice = totalPrice;
+            if (lowestTotalPrice == null
+                    || currentTotalPrice.compareTo(lowestTotalPrice) < 0) {
+                lowestTotalPrice = currentTotalPrice;
             }
         }
 
-        return cheapestPrice;
+        priceCache.put(remainingQuantities, lowestTotalPrice);
+
+        return lowestTotalPrice;
     }
 }
