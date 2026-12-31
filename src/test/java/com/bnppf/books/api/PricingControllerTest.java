@@ -36,6 +36,21 @@ class PricingControllerTest {
     }
 
     @Test
+    void shouldAcceptBookTitlesWithDifferentCasing() throws Exception {
+        mockMvc.perform(post("/api/v1/pricing")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "items": [
+                                    {"title": "clean code", "quantity": 1}
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalPrice").value(50.00));
+    }
+
+    @Test
     void shouldRejectUnknownBookTitles() throws Exception {
         mockMvc.perform(post("/api/v1/pricing")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -61,5 +76,13 @@ class PricingControllerTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldRejectUnsupportedContentType() throws Exception {
+        mockMvc.perform(post("/api/v1/pricing")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("some text"))
+                .andExpect(status().isUnsupportedMediaType());
     }
 }

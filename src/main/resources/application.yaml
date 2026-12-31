@@ -15,8 +15,8 @@ pricing:
     - Clean Code
     - The Clean Coder
     - Clean Architecture
-    - Test Driven Development
-    - Working Effectively with Legacy Code
+    - Test Driven Development by Example
+    - Working Effectively With Legacy Code
 
   limits:
     max-copies-per-title: 20
