@@ -2,6 +2,7 @@
 package com.bnppf.books.pricing;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -39,7 +40,7 @@ public class PricingCalculator {
                 .toList();
 
         if (remainingQuantities.isEmpty()) {
-            return BigDecimal.ZERO.setScale(MONEY_SCALE);
+            return BigDecimal.ZERO.setScale(MONEY_SCALE, RoundingMode.HALF_UP);
         }
 
         BigDecimal cachedTotalPrice = priceCache.get(remainingQuantities);
@@ -88,6 +89,6 @@ public class PricingCalculator {
         return unitPrice
                 .multiply(BigDecimal.valueOf(numberOfDifferentBooks))
                 .multiply(BigDecimal.ONE.subtract(discount))
-                .setScale(MONEY_SCALE);
+                .setScale(MONEY_SCALE, RoundingMode.HALF_UP);
     }
 }

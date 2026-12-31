@@ -31,6 +31,8 @@ public class PricingConfiguration {
 
         return new PricingService(
                 Set.copyOf(properties.getCatalogue()),
-                pricingCalculator);
+                pricingCalculator,
+                properties.getLimits().getMaxCopiesPerTitle(),
+                properties.getLimits().getMaxTotalCopies());
     }
 }

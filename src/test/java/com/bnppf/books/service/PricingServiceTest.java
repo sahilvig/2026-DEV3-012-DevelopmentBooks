@@ -18,7 +18,9 @@ class PricingServiceTest {
     private final PricingService pricingService =
             new PricingService(
                     Set.of("Clean Code", "Clean Architecture"),
-                    calculator);
+                    calculator,
+                    20,
+                    100);
 
     @Test
     void shouldCalculatePriceForValidBookTitles() {
