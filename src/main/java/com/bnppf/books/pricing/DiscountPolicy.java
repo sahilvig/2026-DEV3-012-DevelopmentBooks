@@ -5,6 +5,8 @@ import java.util.Map;
 
 public class DiscountPolicy {
 
+    private static final int SINGLE_BOOK_SET = 1;
+
     private final Map<Integer, BigDecimal> discounts;
 
     public DiscountPolicy(Map<Integer, BigDecimal> discounts) {
@@ -19,6 +21,6 @@ public class DiscountPolicy {
         return discounts.keySet().stream()
                 .mapToInt(Integer::intValue)
                 .max()
-                .orElse(1);
+                .orElse(SINGLE_BOOK_SET);
     }
 }

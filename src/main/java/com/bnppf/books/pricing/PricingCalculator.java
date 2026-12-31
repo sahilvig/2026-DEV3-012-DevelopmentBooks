@@ -1,4 +1,3 @@
-
 package com.bnppf.books.pricing;
 
 import java.math.BigDecimal;
@@ -54,33 +53,28 @@ public class PricingCalculator {
                 remainingQuantities.size(),
                 discountPolicy.maximumSetSize());
 
-        for (int numberOfDifferentBooks = 1;
-             numberOfDifferentBooks <= maximumSetSize;
-             numberOfDifferentBooks++) {
+        for (int setSize = 1; setSize <= maximumSetSize; setSize++) {
+            BigDecimal currentTotalPrice = calculateSetPrice(setSize).add(
+                    calculateCheapestPrice(
+                            removeOneSet(remainingQuantities, setSize), priceCache));
 
-            List<Integer> remainingQuantitiesAfterSet =
-                    new ArrayList<>(remainingQuantities);
-
-            for (int i = 0; i < numberOfDifferentBooks; i++) {
-                remainingQuantitiesAfterSet.set(
-                        i,
-                        remainingQuantitiesAfterSet.get(i) - 1);
-            }
-
-            BigDecimal currentSetPrice = calculateSetPrice(numberOfDifferentBooks);
-
-            BigDecimal currentTotalPrice = currentSetPrice.add(
-                    calculateCheapestPrice(remainingQuantitiesAfterSet, priceCache));
-
-            if (lowestTotalPrice == null
-                    || currentTotalPrice.compareTo(lowestTotalPrice) < 0) {
-                lowestTotalPrice = currentTotalPrice;
-            }
+            lowestTotalPrice = lowestTotalPrice == null
+                    ? currentTotalPrice
+                    : lowestTotalPrice.min(currentTotalPrice);
         }
 
         priceCache.put(remainingQuantities, lowestTotalPrice);
 
         return lowestTotalPrice;
+    }
+
+    // A set takes one copy from each of the titles with the most copies left
+    private List<Integer> removeOneSet(List<Integer> sortedQuantities, int setSize) {
+        List<Integer> quantitiesLeft = new ArrayList<>(sortedQuantities);
+        for (int title = 0; title < setSize; title++) {
+            quantitiesLeft.set(title, quantitiesLeft.get(title) - 1);
+        }
+        return quantitiesLeft;
     }
 
     private BigDecimal calculateSetPrice(int numberOfDifferentBooks) {

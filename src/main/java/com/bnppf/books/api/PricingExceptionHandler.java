@@ -1,5 +1,6 @@
 package com.bnppf.books.api;
 
+import com.bnppf.books.pricing.InvalidBasketException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -10,11 +11,10 @@ import java.util.Map;
 @RestControllerAdvice
 public class PricingExceptionHandler {
 
-    @ExceptionHandler(IllegalArgumentException.class)
+    @ExceptionHandler(InvalidBasketException.class)
     public ResponseEntity<Map<String, String>> handleInvalidBasket(
-            IllegalArgumentException exception) {
-        return ResponseEntity.badRequest().body(
-                Map.of("error", exception.getMessage()));
+            InvalidBasketException exception) {
+        return badRequest(exception.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -26,7 +26,10 @@ public class PricingExceptionHandler {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .findFirst()
                 .orElse("Invalid request");
-        return ResponseEntity.badRequest().body(
-                Map.of("error", message));
+        return badRequest(message);
+    }
+
+    private ResponseEntity<Map<String, String>> badRequest(String message) {
+        return ResponseEntity.badRequest().body(Map.of("error", message));
     }
 }

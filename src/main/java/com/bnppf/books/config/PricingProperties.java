@@ -1,4 +1,4 @@
-package com.bnppf.books.pricing;
+package com.bnppf.books.config;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;

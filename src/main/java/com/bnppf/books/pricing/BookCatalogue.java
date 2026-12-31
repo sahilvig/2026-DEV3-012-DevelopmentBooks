@@ -12,7 +12,7 @@ public class BookCatalogue {
 
     public void validateTitle(String title) {
         if (title == null || !availableTitles.contains(title)) {
-            throw new IllegalArgumentException("Unknown book title: " + title);
+            throw new InvalidBasketException("Unknown book title: " + title);
         }
     }
 }

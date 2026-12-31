@@ -1,9 +1,10 @@
 package com.bnppf.books.api;
 
-import jakarta.validation.constraints.DecimalMin;
+import com.bnppf.books.pricing.BasketItem;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
 
 public record PricingItemRequest(
@@ -12,9 +13,14 @@ public record PricingItemRequest(
         String title,
 
         @NotNull(message = "Quantity is required")
-        @DecimalMin(value = "0", message = "Quantity cannot be negative")
-        @Digits(integer = 3, fraction = 0,
+        @PositiveOrZero(message = "Quantity cannot be negative")
+        @Digits(integer = PricingItemRequest.MAX_QUANTITY_DIGITS, fraction = 0,
                 message = "Quantity must be a whole number")
         BigDecimal quantity
 ) {
+    static final int MAX_QUANTITY_DIGITS = 3;
+
+    BasketItem toBasketItem() {
+        return new BasketItem(title, quantity.intValueExact());
+    }
 }

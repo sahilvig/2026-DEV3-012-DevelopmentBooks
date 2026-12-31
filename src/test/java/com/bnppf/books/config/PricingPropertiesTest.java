@@ -1,4 +1,4 @@
-package com.bnppf.books.pricing;
+package com.bnppf.books.config;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

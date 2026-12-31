@@ -21,16 +21,14 @@ class PricingControllerTest {
 
     @Test
     void shouldReturnCalculatedPriceForValidBasket() throws Exception {
-        mockMvc.perform(post("/api/v1/pricing")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "items": [
-                                    {"title": "Clean Code", "quantity": 2},
-                                    {"title": "Clean Architecture", "quantity": 1}
-                                  ]
-                                }
-                                """))
+        postBasket("""
+                {
+                  "items": [
+                    {"title": "Clean Code", "quantity": 2},
+                    {"title": "Clean Architecture", "quantity": 1}
+                  ]
+                }
+                """)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalPrice").value(145.00))
                 .andExpect(jsonPath("$.currency").value("EUR"));
@@ -50,29 +48,25 @@ class PricingControllerTest {
 
     @Test
     void shouldRejectUnknownBookTitles() throws Exception {
-        mockMvc.perform(post("/api/v1/pricing")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "items": [
-                                    {"title": "Unknown Book", "quantity": 1}
-                                  ]
-                                }
-                                """))
+        postBasket("""
+                {
+                  "items": [
+                    {"title": "Unknown Book", "quantity": 1}
+                  ]
+                }
+                """)
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void shouldRejectFractionalBookQuantities() throws Exception {
-        mockMvc.perform(post("/api/v1/pricing")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "items": [
-                                    {"title": "Clean Code", "quantity": 1.5}
-                                  ]
-                                }
-                                """))
+        postBasket("""
+                {
+                  "items": [
+                    {"title": "Clean Code", "quantity": 1.5}
+                  ]
+                }
+                """)
                 .andExpect(status().isBadRequest());
     }
 

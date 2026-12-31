@@ -3,8 +3,32 @@
 ## Overview
 
 A Spring Boot REST API that calculates the price of a basket of books using configurable discount rules.
-
 The application finds the cheapest valid combination of book sets rather than simply applying discounts greedily.
+
+## Pricing rules
+
+One copy of a book costs 50.00 EUR. Buying different titles together gives a discount on that set.
+
+| Different books in a set | Discount |
+|--------------------------|----------|
+| 1                        | 0%       |
+| 2                        | 5%       |
+| 3                        | 10%      |
+| 4                        | 20%      |
+| 5                        | 25%      |
+
+The available titles are:
+
+- Clean Code
+- The Clean Coder
+- Clean Architecture
+- Test Driven Development by Example
+- Working Effectively With Legacy Code
+
+The biggest set is not always the cheapest choice. For 2, 2, 2, 1 and 1 copies of the five books:
+
+- a set of 5 plus a set of 3 costs 322.50 EUR
+- two sets of 4 cost **320.00 EUR**, which is the price the API returns
 
 ## Technology Stack
 
@@ -26,21 +50,16 @@ The application finds the cheapest valid combination of book sets rather than si
 ## Run the application
 
 * Install Java 25
-* Install Maven
-*  Clone repository from https://github.com/sahilvig/2026-DEV3-012-DevelopmentBooks
-* To compile application, run "mvn clean -U install"
-* To launch application (on port 8080 by default), run "mvn spring-boot:run"
+* Maven does not need to be installed. The included Maven wrapper downloads it on first use.
+*  Clone repository :
 ```bash
-mvn spring-boot:run
+git clone https://github.com/sahilvig/2026-DEV3-012-DevelopmentBooks.git
+cd 2026-DEV3-012-DevelopmentBooks
+ 
+./mvnw clean test        # run all tests
+./mvnw spring-boot:run   # start the application on port 8080
 ```
-
-The application starts on port 8080 by default.
-
-## Run tests
-
-```bash
-mvn clean test
-```
+On Windows, use `mvnw.cmd` instead of `./mvnw`.
 
 ## Configuration
 
@@ -185,11 +204,11 @@ The application separates responsibilities:
 
 ## Pricing Algorithm
 
-The calculator explores different possible book set sizes and recursively calculates the remaining basket price.
+A greedy approach (always build the biggest set first) gives the wrong result for some baskets, as in the example above. Instead, `PricingCalculator`:
 
-It selects the combination with the lowest total price.
-
-Memoization caches previously calculated states to avoid repeating calculations.
+1. tries every possible size for the next set, taking the titles with the most copies left
+2. calculates the cheapest price of the remaining books in the same way
+3. keeps the lowest total, and remembers the result so the same remaining basket is not calculated twice
 
 ## Testing Approach
 
