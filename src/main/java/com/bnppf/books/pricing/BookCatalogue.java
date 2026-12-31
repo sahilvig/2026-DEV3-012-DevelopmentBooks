@@ -11,7 +11,7 @@ public class BookCatalogue {
     }
 
     public void validateTitle(String title) {
-        if (availableTitles.stream().noneMatch(availableTitle -> availableTitle.equalsIgnoreCase(title))) {
+        if (title == null || !availableTitles.contains(title)) {
             throw new IllegalArgumentException("Unknown book title: " + title);
         }
     }

@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -36,18 +37,15 @@ class PricingControllerTest {
     }
 
     @Test
-    void shouldAcceptBookTitlesWithDifferentCasing() throws Exception {
-        mockMvc.perform(post("/api/v1/pricing")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "items": [
-                                    {"title": "clean code", "quantity": 1}
-                                  ]
-                                }
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalPrice").value(50.00));
+    void shouldRejectTitleWithCasingNotInCatalogueBeforeDuplicateCheck() throws Exception {
+        postBasket("""
+                {"items": [
+                  {"title": "clean Code", "quantity": 2},
+                  {"title": "Clean Code", "quantity": 2}
+                ]}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Unknown book title: clean Code"));
     }
 
     @Test
@@ -84,5 +82,51 @@ class PricingControllerTest {
                         .contentType(MediaType.TEXT_PLAIN)
                         .content("some text"))
                 .andExpect(status().isUnsupportedMediaType());
+    }
+
+    @Test
+    void shouldRejectDuplicateTitles() throws Exception {
+        postBasket("""
+                {"items": [
+                  {"title": "Clean Code", "quantity": 1},
+                  {"title": "Clean Code", "quantity": 1}
+                ]}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Duplicate book title: Clean Code"));
+    }
+
+    @Test
+    void shouldRejectSameTitleWithDifferentCasing() throws Exception {
+        postBasket("""
+                {"items": [
+                  {"title": "Clean Code", "quantity": 1},
+                  {"title": "clean code", "quantity": 1}
+                ]}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Unknown book title: clean code"));
+    }
+
+    @Test
+    void shouldRejectEmptyBasket() throws Exception {
+        postBasket("""
+                {"items": []}
+                """)
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldRejectNullItem() throws Exception {
+        postBasket("""
+                {"items": [null]}
+                """)
+                .andExpect(status().isBadRequest());
+    }
+
+    private ResultActions postBasket(String json) throws Exception {
+        return mockMvc.perform(post("/api/v1/pricing")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
     }
 }

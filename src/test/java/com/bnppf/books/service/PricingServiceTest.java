@@ -38,6 +38,14 @@ class PricingServiceTest {
     }
 
     @Test
+    void shouldRejectBookTitlesWithCasingNotInCatalogue() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> pricingService.calculate(Map.of("clean Code", 1)));
+
+        assertEquals("Unknown book title: clean Code", exception.getMessage());
+    }
+
+    @Test
     void shouldRejectNegativeBookQuantities() {
         assertThrows(IllegalArgumentException.class,
                 () -> pricingService.calculate(
@@ -50,6 +58,42 @@ class PricingServiceTest {
                 Map.of("Clean Code", 1, "Clean Architecture", 0));
 
         assertEquals(new BigDecimal("50.00"), actualPrice);
+    }
+
+    @Test
+    void shouldAcceptExactlyTheMaximumCopiesOfOneTitle() {
+        BigDecimal actualPrice = pricingService.calculate(Map.of("Clean Code", 20));
+
+        assertEquals(new BigDecimal("1000.00"), actualPrice);
+    }
+
+    @Test
+    void shouldRejectOneCopyOverTheTitleLimit() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> pricingService.calculate(Map.of("Clean Code", 21)));
+
+        assertEquals("Maximum copies per title exceeded: Clean Code", exception.getMessage());
+    }
+
+    @Test
+    void shouldAcceptExactlyTheMaximumTotalCopies() {
+        BigDecimal actualPrice = serviceLimitedToThreeCopies().calculate(
+                Map.of("Clean Code", 2, "Clean Architecture", 1));
+
+        assertEquals(new BigDecimal("145.00"), actualPrice);
+    }
+
+    @Test
+    void shouldRejectOneCopyOverTheTotalLimit() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> serviceLimitedToThreeCopies().calculate(
+                        Map.of("Clean Code", 2, "Clean Architecture", 2)));
+
+        assertEquals("Maximum total basket quantity exceeded", exception.getMessage());
+    }
+
+    private PricingService serviceLimitedToThreeCopies() {
+        return new PricingService(Set.of("Clean Code", "Clean Architecture"), calculator, 2, 3);
     }
 
     private PricingCalculator createCalculator() {

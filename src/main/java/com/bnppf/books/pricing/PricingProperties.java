@@ -1,9 +1,12 @@
 package com.bnppf.books.pricing;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -15,11 +18,15 @@ import java.util.Map;
 @ConfigurationProperties(prefix = "pricing")
 public class PricingProperties {
 
-    @DecimalMin("0.01")
+    // A discount is a fraction of the price: 1.0 means 100%
+    private static final String MAX_DISCOUNT = "1.0";
+
+    @NotNull
+    @Positive
     private BigDecimal unitPrice;
 
     @NotEmpty
-    private Map<Integer, BigDecimal> discounts;
+    private Map<Integer, @NotNull @PositiveOrZero @DecimalMax(MAX_DISCOUNT) BigDecimal> discounts;
 
     @NotEmpty
     private List<String> catalogue;

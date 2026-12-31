@@ -67,7 +67,7 @@ public class PricingCalculatorTest {
     }
 
     @Test
-    void shouldApplyFivePercentDiscountWhenBuyingTwoDifferentBooksWithThreeCopies() {
+    void shouldApplyFivePercentDiscountToEachPairWhenBuyingTwoCopiesOfTwoBooks() {
         PricingCalculator calculator = createCalculator();
         BigDecimal actualPrice = calculator.calculate(List.of(2, 2));
         assertEquals(new BigDecimal("190.00"), actualPrice);
