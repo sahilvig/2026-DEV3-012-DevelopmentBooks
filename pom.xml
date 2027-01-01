@@ -21,6 +21,17 @@
         <springdoc.version>3.3.1</springdoc.version>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- Override Mockito's vulnerable transitive Objenesis version with the fixed release. -->
+            <dependency>
+                <groupId>org.objenesis</groupId>
+                <artifactId>objenesis</artifactId>
+                <version>3.6</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -38,6 +49,20 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+            <exclusions>
+                <!-- Replace this vulnerable test-only JSON implementation with org.json below. -->
+                <exclusion>
+                    <groupId>com.vaadin.external.google</groupId>
+                    <artifactId>android-json</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <!-- Test-scope replacement for android-json, which has a nested-JSON recursion DoS issue. -->
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20261213</version>
             <scope>test</scope>
         </dependency>
         <dependency>

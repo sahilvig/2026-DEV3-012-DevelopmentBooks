@@ -1,13 +1,12 @@
-
 package com.bnppf.books.validation;
 
 import com.bnppf.books.pricing.BasketItem;
 import com.bnppf.books.pricing.BookCatalogue;
 import com.bnppf.books.pricing.InvalidBasketException;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.TreeSet;
 
 public class BasketValidator {
 
@@ -28,8 +27,7 @@ public class BasketValidator {
         if (basket == null) {
             throw new InvalidBasketException("Basket cannot be null");
         }
-        Set<String> seenTitles =
-                new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        Set<String> seenTitles = new HashSet<>();
         long totalCopies = 0;
         for (BasketItem item : basket) {
             validateItem(item);

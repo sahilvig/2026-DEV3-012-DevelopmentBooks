@@ -1,8 +1,8 @@
-
 package com.bnppf.books.service;
 
 import com.bnppf.books.pricing.BasketItem;
 import com.bnppf.books.pricing.BookCatalogue;
+import com.bnppf.books.pricing.InvalidBasketException;
 import com.bnppf.books.pricing.PricingFixtures;
 import com.bnppf.books.validation.BasketValidator;
 import org.junit.jupiter.api.Test;
@@ -12,8 +12,10 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PricingServiceTest {
+
     private final PricingService pricingService = serviceWithLimits();
 
     @Test
@@ -39,6 +41,14 @@ class PricingServiceTest {
         BigDecimal actualPrice = pricingService.calculate(List.of());
 
         assertEquals(new BigDecimal("0.00"), actualPrice);
+    }
+
+    @Test
+    void shouldRejectInvalidBasket() {
+        List<BasketItem> basket = List.of(new BasketItem("Unknown Book", 1));
+
+        assertThrows(InvalidBasketException.class,
+                () -> pricingService.calculate(basket));
     }
 
     private static PricingService serviceWithLimits() {

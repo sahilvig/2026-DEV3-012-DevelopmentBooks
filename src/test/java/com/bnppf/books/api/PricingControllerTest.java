@@ -35,18 +35,6 @@ class PricingControllerTest {
     }
 
     @Test
-    void shouldRejectTitleWithCasingNotInCatalogueBeforeDuplicateCheck() throws Exception {
-        postBasket("""
-                {"items": [
-                  {"title": "clean Code", "quantity": 2},
-                  {"title": "Clean Code", "quantity": 2}
-                ]}
-                """)
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Unknown book title: clean Code"));
-    }
-
-    @Test
     void shouldRejectUnknownBookTitles() throws Exception {
         postBasket("""
                 {
@@ -91,7 +79,7 @@ class PricingControllerTest {
     }
 
     @Test
-    void shouldRejectSameTitleWithDifferentCasing() throws Exception {
+    void shouldRejectTitleWithDifferentCasing() throws Exception {
         postBasket("""
                 {"items": [
                   {"title": "Clean Code", "quantity": 1},

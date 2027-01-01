@@ -1,7 +1,5 @@
 # Development Books Pricing Application
 
-## Overview
-
 A Spring Boot REST API that calculates the price of a basket of books using configurable discount rules.
 The application finds the cheapest valid combination of book sets rather than simply applying discounts greedily.
 
@@ -30,40 +28,76 @@ The biggest set is not always the cheapest choice. For 2, 2, 2, 1 and 1 copies o
 - a set of 5 plus a set of 3 costs 322.50 EUR
 - two sets of 4 cost **320.00 EUR**, which is the price the API returns
 
-## Technology Stack
-
-* Java
-* Spring Boot
-* Spring Web
-* Spring Validation
-* Maven
-* JUnit 5
-* Mockito
-* MockMvc
-* Springdoc OpenAPI
-
 ## Requirements
 
-* Java 25
-* Maven
+- JDK 25
 
-## Run the application
+Maven does not need to be installed. The included Maven wrapper downloads it on first use.
 
-* Install Java 25
-* Maven does not need to be installed. The included Maven wrapper downloads it on first use.
-*  Clone repository :
+## Build, test and run
+
 ```bash
 git clone https://github.com/sahilvig/2026-DEV3-012-DevelopmentBooks.git
 cd 2026-DEV3-012-DevelopmentBooks
- 
+
 ./mvnw clean test        # run all tests
 ./mvnw spring-boot:run   # start the application on port 8080
 ```
+
 On Windows, use `mvnw.cmd` instead of `./mvnw`.
+
+## Using the API
+
+`POST /api/v1/pricing` with a JSON body:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/pricing \
+  -H "Content-Type: application/json" \
+  -d '{
+    "items": [
+      { "title": "Clean Code", "quantity": 2 },
+      { "title": "Clean Architecture", "quantity": 1 }
+    ]
+  }'
+```
+
+Response:
+
+```json
+{
+  "totalPrice": 145.00,
+  "currency": "EUR"
+}
+```
+
+With the application running, the API documentation is available at:
+
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
+- OpenAPI JSON: http://localhost:8080/v3/api-docs
+
+## Validation
+
+The API returns HTTP 400 when:
+
+- the basket is empty or contains a null item
+- a title is blank or does not match the catalogue exactly, including capitals
+- the same title appears twice
+- a quantity is missing, negative or not a whole number
+- there are more than 20 copies of one title, or more than 100 copies in total
+
+A quantity of 0 is accepted and adds nothing to the price.
+
+A rejected basket returns a message, for example:
+
+```json
+{ "error": "Duplicate book title: Clean Code" }
+```
+
+A request that is not sent as `application/json` returns HTTP 415.
 
 ## Configuration
 
-Pricing rules are defined in `src/main/resources/application.yml`.
+Books, prices, discounts and limits are set in `src/main/resources/application.yaml`, so they can be changed without touching the code.
 
 ```yaml
 pricing:
@@ -87,122 +121,23 @@ pricing:
     max-total-copies: 100
 ```
 
-The application validates its configuration when it starts.
+To add a book, add its title to `catalogue`. To discount a larger set, add its size under `discounts`.
 
-## REST API
+The application does not start if the unit price is missing or not positive, a discount is outside 0 to 1, the catalogue or discounts are empty, or a limit is below 1.
 
-When using Postman:
+## Design
 
-1. Select POST.
-2. Open the Body tab.
-3. Select raw.
-4. Choose JSON from the format dropdown.
-5. Postman automatically sets the Content-Type header.
+| Package   | Responsibility |
+|-----------|----------------|
+| `api`     | REST controller, request and response records, error handling, OpenAPI |
+| `service` | Validates the basket, then asks for its price |
+| `validation` | Basket rules: known titles, duplicates and quantity limits |
+| `pricing` | Price calculation, discounts and catalogue, with no Spring dependencies |
+| `config`  | Spring wiring and validated configuration properties |
 
-Requests without the required Content-Type header may return HTTP 415 Unsupported Media Type.
+Money is calculated with `BigDecimal` and rounded to two decimals.
 
-### Example using cURL
-
-```bash
-curl -X POST http://localhost:8080/api/v1/pricing \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json" \
-  -d '{
-    "items": [
-      {
-        "title": "Clean Code",
-        "quantity": 2
-      },
-      {
-        "title": "Clean Architecture",
-        "quantity": 1
-      }
-    ]
-  }'
-```
-
-### Calculate basket price
-
-POST `/api/v1/pricing`
-
-Example request:
-
-```json
-{
-  "items": [
-    {
-      "title": "Clean Code",
-      "quantity": 2
-    },
-    {
-      "title": "Clean Architecture",
-      "quantity": 1
-    }
-  ]
-}
-```
-
-Example response:
-
-```json
-{
-  "totalPrice": 145.00,
-  "currency": "EUR"
-}
-```
-### HTTP Headers
-
-The pricing endpoint expects a JSON request body.
-
-Required header:
-
-```http
-Content-Type: application/json
-```
-
-Optional response preference:
-
-```http
-Accept: application/json
-```
-
-Expected HTTP status: 200 OK.
-### Validation
-
-The API rejects:
-
-* Unknown book titles.
-* Negative quantities.
-* Fractional quantities.
-* Duplicate titles.
-* Empty baskets.
-* Quantities exceeding configured limits.
-
-Invalid requests return HTTP 400.
-
-## API Documentation
-
-Start the application and open:
-
-`http://localhost:8080/swagger-ui/index.html`
-
-OpenAPI JSON:
-
-`http://localhost:8080/v3/api-docs`
-
-## Architecture
-
-The application separates responsibilities:
-
-* `PricingController` handles HTTP requests.
-* `PricingRequest` and `PricingResponse` define the API contract.
-* `PricingService` validates the basket and prepares quantities.
-* `BookCatalogue` validates available book titles.
-* `PricingCalculator` calculates the cheapest price.
-* `DiscountPolicy` provides configurable discount rules.
-* `PricingProperties` loads and validates application configuration.
-
-## Pricing Algorithm
+### Finding the cheapest price
 
 A greedy approach (always build the biggest set first) gives the wrong result for some baskets, as in the example above. Instead, `PricingCalculator`:
 
@@ -210,13 +145,19 @@ A greedy approach (always build the biggest set first) gives the wrong result fo
 2. calculates the cheapest price of the remaining books in the same way
 3. keeps the lowest total, and remembers the result so the same remaining basket is not calculated twice
 
-## Testing Approach
+## Testing
 
-The project follows Test Driven Development.
+The project was developed test-first. The tests cover:
 
-The development process uses Red, Green and Refactor cycles.
+- discount tiers and cheapest grouping
+- basket rules, including the exact quantity limits
+- the REST API and its error cases
+- startup validation of the configuration
+- the OpenAPI documentation
 
-Tests cover empty baskets, individual books, discount tiers, repeated quantities, optimal grouping, validation and REST API behaviour.
+## Technology
+
+Java 25, Spring Boot 4, Spring Web MVC, Jakarta Bean Validation, springdoc-openapi, Maven, JUnit 6 and MockMvc.
 
 ## Design Principles
 
@@ -226,3 +167,11 @@ Tests cover empty baskets, individual books, discount tiers, repeated quantities
 * Immutable pricing rules.
 * BigDecimal for monetary calculations.
 * KISS and clean code.
+
+## Future Enhancements
+
+1. Introduce a Book Catalogue API to search, retrieve, add and update books using unique book IDs.
+2. Extend the pricing engine with promotional codes, loyalty discounts and configurable pricing strategies.
+3. Provide detailed pricing quotes with individual book prices, applied discounts and total savings.
+4. Integrate a database to manage books, prices and discount rules dynamically.
+5. Introduce monitoring, distributed tracing, performance testing and containerised deployment to support future scalability.

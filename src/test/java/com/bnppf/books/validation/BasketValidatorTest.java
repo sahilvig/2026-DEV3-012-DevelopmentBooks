@@ -1,4 +1,3 @@
-
 package com.bnppf.books.validation;
 
 import com.bnppf.books.pricing.BasketItem;
@@ -6,7 +5,6 @@ import com.bnppf.books.pricing.BookCatalogue;
 import com.bnppf.books.pricing.InvalidBasketException;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -18,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class BasketValidatorTest {
 
     private final BasketValidator basketValidator =
-            validatorWithLimits(20, 100);
+            validatorWithLimits(100);
 
     @Test
     void shouldAcceptValidBookTitles() {
@@ -65,13 +63,23 @@ class BasketValidatorTest {
     }
 
     @Test
-    void shouldRejectDuplicateTitlesRegardlessOfCase() {
+    void shouldRejectTitleWithDifferentCasing() {
         assertRejected(
                 basketValidator,
                 "Unknown book title: clean code",
                 List.of(
                         new BasketItem("Clean Code", 1),
                         new BasketItem("clean code", 1)));
+    }
+
+    @Test
+    void shouldRejectDuplicateTitles() {
+        assertRejected(
+                basketValidator,
+                "Duplicate book title: Clean Code",
+                List.of(
+                        new BasketItem("Clean Code", 1),
+                        new BasketItem("Clean Code", 1)));
     }
 
     @Test
@@ -90,7 +98,7 @@ class BasketValidatorTest {
 
     @Test
     void shouldAcceptExactlyTheMaximumTotalCopies() {
-        BasketValidator validator = validatorWithLimits(20, 3);
+        BasketValidator validator = validatorWithLimits(3);
 
         assertDoesNotThrow(() -> validator.validate(List.of(
                 new BasketItem("Clean Code", 2),
@@ -99,7 +107,7 @@ class BasketValidatorTest {
 
     @Test
     void shouldRejectOneCopyOverTheTotalLimit() {
-        BasketValidator validator = validatorWithLimits(20, 3);
+        BasketValidator validator = validatorWithLimits(3);
 
         assertRejected(
                 validator,
@@ -110,14 +118,13 @@ class BasketValidatorTest {
     }
 
     private static BasketValidator validatorWithLimits(
-            int maxPerTitle,
             int maxTotal) {
 
         return new BasketValidator(
                 new BookCatalogue(Set.of(
                         "Clean Code",
                         "Clean Architecture")),
-                maxPerTitle,
+                20,
                 maxTotal);
     }
 
